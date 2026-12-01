@@ -18,16 +18,6 @@ public class ControllerVistaB {
     @FXML private Label lblMissatge;
 
     /**
-     * Método del ciclo de vida de JavaFX. Se ejecuta automáticamente una sola vez
-     * cuando 'UtilsViews' carga el FXML en memoria al arrancar la aplicación.
-     */
-    @FXML
-    public void initialize() {
-        // En este momento inicial no hacemos nada porque las variables del 'Main'
-        // todavía están vacías. El texto se mantiene como venga por defecto en el FXML.
-    }
-
-    /**
      * MÈTODE PERSONALIZADO: Es invocado externamente por 'ControllerVistaA'
      * justo antes de cambiar de pantalla para inyectar los datos en la interfaz.
      */

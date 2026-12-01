@@ -15,7 +15,6 @@ import javafx.util.Duration;
 public class UtilsViews {
 
     public static StackPane parentContainer = new StackPane();
-    public static ArrayList<Object> controllers = new ArrayList<>();
 
     // Add one view to the list
     public static void addView(Class<?> cls, String name, String path) throws Exception {
@@ -37,7 +36,6 @@ public class UtilsViews {
         // ==============================================================================
 
         children.add(view);
-        controllers.add(loader.getController());
     }
 
     // Get controller by view id (viewId)
@@ -49,16 +47,6 @@ public class UtilsViews {
             }
         }
         return null;
-    }
-
-    // Get name of active view
-    public static String getActiveView() {
-        for (Node n : parentContainer.getChildren()) {
-            if (n.isVisible()) {
-                return n.getId();
-            }
-        }
-        return null; // No hi ha cap vista activa
     }
 
     public static void setView(String viewId) {
@@ -76,116 +64,7 @@ public class UtilsViews {
             }
         }
 
-        // === SOLUCIÓN ANTIFALLOS: Refrescar los datos de manera independiente ===
-        if (viewId.equals("VistaB")) {
-            for (int i = 0; i < parentContainer.getChildren().size(); i++) {
-                Node n = parentContainer.getChildren().get(i);
-                // Buscamos el nodo que se llama VistaB para recuperar su controlador correspondiente
-                if ("VistaB".equals(n.getId())) {
-                    Object ctrl = controllers.get(i);
-                    if (ctrl instanceof ControllerVistaB) {
-                        ((ControllerVistaB) ctrl).actualitzarDades();
-                    }
-                }
-            }
-        }
-        // =======================================================================
-
         parentContainer.requestFocus();
     }
 
-    // Set visible view by its id (viewId) with an animation
-    public static void setViewAnimating(String viewId) {
-
-        ArrayList<Node> list = new ArrayList<>();
-        list.addAll(parentContainer.getChildrenUnmodifiable());
-
-        // Get current view
-        Node curView = null;
-        for (Node n : list) {
-            if (n.isVisible()) {
-                curView = n;
-            }
-        }
-
-        if (curView.getId().equals(viewId)) {
-            return; // Do nothing if current view is the same as the next view
-        }
-
-        // Get nxtView
-        Node nxtView = null;
-        for (Node n : list) {
-            if (n.getId().equals(viewId)) {
-                nxtView = n;
-            }
-        }
-
-        // Set nxtView visible
-        nxtView.setVisible(true);
-        nxtView.setManaged(true);
-
-        // By default, set animation to the left
-        double width = parentContainer.getScene().getWidth();
-        double xLeftStart = 0;
-        double xLeftEnd = 0;
-        double xRightStart = 0;
-        double xRightEnd = 0;
-        Node animatedViewLeft = null;
-        Node animatedViewRight = null;
-
-        if (list.indexOf(curView) < list.indexOf(nxtView)) {
-
-            // If curView is lower than nxtView, animate to the left
-            xLeftStart = 0;
-            xLeftEnd = -width;
-            xRightStart = width;
-            xRightEnd = 0;
-            animatedViewLeft = curView;
-            animatedViewRight = nxtView;
-
-            curView.translateXProperty().set(xLeftStart);
-            nxtView.translateXProperty().set(xRightStart);
-
-        } else { 
-
-            // If curView is greater than nxtView, animate to the right
-            xLeftStart = -width;
-            xLeftEnd = 0;
-            xRightStart = 0;
-            xRightEnd = width;
-            animatedViewLeft = nxtView;
-            animatedViewRight = curView;
-
-            curView.translateXProperty().set(xRightStart);
-            nxtView.translateXProperty().set(xLeftStart);
-        }
-
-        // Animate leftView 
-        final double seconds = 0.4;
-        KeyValue kvLeft = new KeyValue(animatedViewLeft.translateXProperty(), xLeftEnd, Interpolator.EASE_BOTH);
-        KeyFrame kfLeft = new KeyFrame(Duration.seconds(seconds), kvLeft);
-        Timeline timelineLeft = new Timeline();
-        timelineLeft.getKeyFrames().add(kfLeft);
-        timelineLeft.play();
-
-        // Animate rightView 
-        KeyValue kvRight = new KeyValue(animatedViewRight.translateXProperty(), xRightEnd, Interpolator.EASE_BOTH);
-        KeyFrame kfRight = new KeyFrame(Duration.seconds(seconds), kvRight);
-        Timeline timelineRight = new Timeline();
-        timelineRight.getKeyFrames().add(kfRight);
-        timelineRight.setOnFinished(t -> {
-            // Hide other views and reset all translations
-            for (Node n : list) {
-                if (!n.getId().equals(viewId)) {
-                    n.setVisible(false);
-                    n.setManaged(false);
-                }
-                n.translateXProperty().set(0);
-            }
-        });
-        timelineRight.play();
-
-        // Remove focus from buttons
-        parentContainer.requestFocus();
-    }
 }

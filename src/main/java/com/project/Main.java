@@ -2,7 +2,6 @@ package com.project;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 /**
@@ -76,15 +75,5 @@ public class Main extends Application {
         
         // Hace visible la interfaz gráfica en el monitor del ordenador
         stage.show();
-
-        // =========================================================================
-        // === ICONO DE LA APLICACIÓN ===
-        // =========================================================================
-        // Los sistemas macOS gestionan los iconos desde el empaquetado (.app). 
-        // Este condicional añade el icono personalizado en la barra de tareas solo si usas Windows o Linux.
-        if (!System.getProperty("os.name").contains("Mac")) {
-            Image icon = new Image("file:/icons/icon.png");
-            stage.getIcons().add(icon);
-        }
     }
 }
